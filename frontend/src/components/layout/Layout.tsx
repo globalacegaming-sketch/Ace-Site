@@ -27,6 +27,9 @@ import axios from 'axios';
 import { getApiBaseUrl, getWsBaseUrl } from '../../utils/api';
 import { io, type Socket } from 'socket.io-client';
 import Footer from './Footer';
+import Snowfall from './Snowfall';
+import { WINTER_EDITION_ENABLED } from '../../constants/winterEdition';
+import '../../styles/winterEdition.css';
 import { AUTH_LAYOUT_ROUTES, FOCUSED_AUTH_ROUTES } from '../../constants/authRoutes';
 
 interface LayoutProps {
@@ -318,6 +321,10 @@ const Layout = ({ children }: LayoutProps) => {
     location.pathname.startsWith(p),
   );
   const isChatPage = location.pathname === '/chat';
+  const isWinterEdition =
+    WINTER_EDITION_ENABLED &&
+    !isChatPage &&
+    !location.pathname.startsWith('/chat/');
   const isGuestHome = location.pathname === '/' && !isAuthenticated;
 
   /* --------------------------------------------------------------------- */
@@ -326,12 +333,18 @@ const Layout = ({ children }: LayoutProps) => {
 
   return (
     <div
-      className={`overflow-x-clip ${
+      className={`overflow-x-clip ${isWinterEdition ? 'winter-edition' : ''} ${
         isChatPage || isGuestHome
           ? 'flex h-[100dvh] max-h-[100dvh] flex-col overflow-hidden'
           : 'cosmic-page-bg min-h-screen'
       } ${isGuestHome ? 'bg-[#0A0A0F]' : ''}`}
     >
+      {isWinterEdition && (
+        <>
+          <div className="winter-frost-atmosphere" aria-hidden="true" />
+          <Snowfall />
+        </>
+      )}
       {/* ---------------- Sticky Header ---------------- */}
       {!hideHeader && (
       <header
