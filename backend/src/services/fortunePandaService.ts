@@ -102,7 +102,13 @@ class FortunePandaService {
     if (msg.includes('does not exist') || msg.includes('not exist')) return false;
     const code = data?.code;
     if (code === 201 || code === '201') return true;
-    return msg.includes('invalid sign') || msg.includes('sign error') || msg.includes('agentkey') || msg.includes('agent key');
+    return (
+      msg.includes('signature') ||
+      msg.includes('invalid sign') ||
+      msg.includes('sign error') ||
+      msg.includes('agentkey') ||
+      msg.includes('agent key')
+    );
   }
 
   // Generate signature for API calls (exact format from Fortune Panda Demo API)
@@ -212,7 +218,7 @@ class FortunePandaService {
         message: 'Game list retrieved successfully',
           data: response.data.data // Return the games array
         };
-      } else if (response.data && (response.data.code === '201' || response.data.code === 201 || response.data.msg?.includes('invalid sign'))) {
+      } else if (this.isExpiredAgentKey(response.data)) {
         // AgentKey expired or invalid, force re-login and retry
         // AgentKey expired, retrying with fresh login
         await this.loginAgent();
@@ -312,7 +318,7 @@ class FortunePandaService {
             ...response.data
           }
         };
-      } else if (response.data && (response.data.code === '201' || response.data.code === 201 || response.data.msg?.toLowerCase().includes('sign'))) {
+      } else if (this.isExpiredAgentKey(response.data)) {
         await this.loginAgent();
 
         const retryTime = Date.now();
@@ -540,7 +546,7 @@ class FortunePandaService {
             ...response.data
           }
         };
-      } else if (response.data && (response.data.code === '201' || response.data.code === 201 || response.data.msg?.includes('invalid sign'))) {
+      } else if (this.isExpiredAgentKey(response.data)) {
         // AgentKey expired, re-login and retry
         // AgentKey expired, retrying with fresh login
         await this.loginAgent();
@@ -661,7 +667,7 @@ class FortunePandaService {
           message: 'Deposit successful',
           data: response.data
         };
-      } else if (response.data && (response.data.code === '201' || response.data.code === 201)) {
+      } else if (this.isExpiredAgentKey(response.data)) {
         await this.loginAgent();
         const retryTime = Date.now();
         const retrySign = this.generateSignature(
@@ -769,7 +775,7 @@ class FortunePandaService {
           message: 'Redeem successful',
           data: response.data
         };
-      } else if (response.data && (response.data.code === '201' || response.data.code === 201)) {
+      } else if (this.isExpiredAgentKey(response.data)) {
         await this.loginAgent();
         const retryTime = Date.now();
         const retrySign = this.generateSignature(
@@ -866,7 +872,7 @@ class FortunePandaService {
           message: 'Trade records retrieved successfully',
           data: response.data
         };
-      } else if (response.data && (response.data.code === '201' || response.data.code === 201)) {
+      } else if (this.isExpiredAgentKey(response.data)) {
         await this.loginAgent();
         const retryTime = Date.now();
         const retrySign = this.generateSignature(
@@ -955,7 +961,7 @@ class FortunePandaService {
           message: 'JP records retrieved successfully',
           data: response.data
         };
-      } else if (response.data && (response.data.code === '201' || response.data.code === 201)) {
+      } else if (this.isExpiredAgentKey(response.data)) {
         await this.loginAgent();
         const retryTime = Date.now();
         const retrySign = this.generateSignature(
@@ -1047,7 +1053,7 @@ class FortunePandaService {
           message: 'Game records retrieved successfully',
           data: response.data
         };
-      } else if (response.data && (response.data.code === '201' || response.data.code === 201)) {
+      } else if (this.isExpiredAgentKey(response.data)) {
         await this.loginAgent();
         const retryTime = Date.now();
         const retrySign = this.generateSignature(

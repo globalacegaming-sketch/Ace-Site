@@ -43,7 +43,7 @@ const AnalyticsEventSchema = new Schema<IAnalyticsEvent>(
       required: true,
       index: true,
     },
-    timestamp: { type: Date, required: true, default: Date.now, index: true },
+    timestamp: { type: Date, required: true, default: Date.now },
     pageUrl: String,
     pagePath: String,
     featureName: String,

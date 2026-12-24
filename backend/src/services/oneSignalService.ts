@@ -66,12 +66,20 @@ export async function sendChatMessagePush(options: SendChatPushOptions): Promise
     try {
       const data = JSON.parse(raw) as { id?: string; errors?: unknown };
       if (data.errors) {
-        console.warn('[OneSignal] push API errors for user', userId, data.errors);
-      } else if (data.id) {
+        const isOnlyUnsubscribed =
+          Array.isArray(data.errors) &&
+          data.errors.length > 0 &&
+          data.errors.every((err) => String(err).toLowerCase().includes('not subscribed'));
+        if (!isOnlyUnsubscribed) {
+          console.warn('[OneSignal] push API errors for user', userId, data.errors);
+        }
+      } else if (data.id && process.env.ONESIGNAL_DEBUG_LOGS === 'true') {
         console.info('[OneSignal] push queued:', data.id, 'user:', userId);
       }
     } catch {
-      console.info('[OneSignal] push sent for user:', userId);
+      if (process.env.ONESIGNAL_DEBUG_LOGS === 'true') {
+        console.info('[OneSignal] push sent for user:', userId);
+      }
     }
   } catch (e) {
     console.warn('[OneSignal] push request error:', e);

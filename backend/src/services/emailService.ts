@@ -91,30 +91,23 @@ class EmailService {
     // Add tags for tracking (optional)
     sendSmtpEmail.tags = ['transactional'];
 
-    console.log('Attempting to send email via Brevo:', {
-      to: options.to,
-      subject: options.subject,
-      from: `${sendSmtpEmail.sender.name} <${sendSmtpEmail.sender.email}>`
-    });
+    if (process.env.EMAIL_DEBUG_LOGS === 'true') {
+      console.log('Attempting to send email via Brevo:', {
+        to: options.to,
+        subject: options.subject,
+        from: `${sendSmtpEmail.sender.name} <${sendSmtpEmail.sender.email}>`
+      });
+    }
 
     for (let attempt = 0; attempt <= retries; attempt++) {
       try {
         const result = await this.apiInstance.sendTransacEmail(sendSmtpEmail);
         
-        console.log('✅ Email sent successfully via Brevo:', {
-          to: options.to,
-          subject: options.subject,
-          messageId: result.messageId
-        });
-
-        // Additional logging for debugging delivery issues
-        if (process.env.NODE_ENV === 'development') {
-          console.log('📧 Email details:', {
-            from: `${sendSmtpEmail.sender.name} <${sendSmtpEmail.sender.email}>`,
+        if (process.env.EMAIL_DEBUG_LOGS === 'true') {
+          console.log('✅ Email sent successfully via Brevo:', {
             to: options.to,
             subject: options.subject,
-            messageId: result.messageId,
-            note: 'If email not received, check: 1) Sender email is verified in Brevo, 2) Check spam folder, 3) Check Brevo dashboard for delivery status'
+            messageId: result.messageId
           });
         }
         

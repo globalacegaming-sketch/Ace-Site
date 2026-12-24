@@ -22,8 +22,6 @@ class LoanCronService {
     setTimeout(() => this.markOverdueLoans(), 5000);
     setTimeout(() => this.sendDueSoonReminders(), 10000);
     setTimeout(() => this.sendOverdueReminders(), 15000);
-
-    console.log('[LoanCron] Initialized — overdue check every 1h, due-soon reminders every 12h, overdue reminders every 12h');
   }
 
   cleanup() {
@@ -43,8 +41,6 @@ class LoanCronService {
       );
 
       if (result.modifiedCount > 0) {
-        console.log(`[LoanCron] Marked ${result.modifiedCount} loan(s) as OVERDUE`);
-
         const newlyOverdue = await Loan.find({
           status: 'OVERDUE',
           dueAt: { $gte: new Date(Date.now() - this.OVERDUE_CHECK_MS) },
@@ -102,7 +98,6 @@ class LoanCronService {
       if (loansDueSoon.length === 0) return;
 
       const dedupeWindow = new Date(now.getTime() - this.DUE_SOON_CHECK_MS);
-      let sent = 0;
 
       for (const loan of loansDueSoon) {
         const user = loan.userId as any;
@@ -136,11 +131,8 @@ class LoanCronService {
           });
 
           await this.sendDueSoonEmail(user.email, user.firstName, loan.principalAmount, loan.dueAt, timeLabel);
-          sent++;
         } catch { /* continue */ }
       }
-
-      if (sent > 0) console.log(`[LoanCron] Sent ${sent} due-soon reminder(s)`);
     } catch (err) {
       console.error('[LoanCron] Failed to send due-soon reminders:', err);
     }
@@ -162,7 +154,6 @@ class LoanCronService {
       if (overdueLoans.length === 0) return;
 
       const dedupeWindow = new Date(now.getTime() - this.OVERDUE_REMINDER_MS);
-      let sent = 0;
 
       for (const loan of overdueLoans) {
         const user = loan.userId as any;
@@ -196,11 +187,8 @@ class LoanCronService {
           });
 
           await this.sendOverdueReminderEmail(user.email, user.firstName, loan.principalAmount, loan.dueAt, overdueLabel);
-          sent++;
         } catch { /* continue */ }
       }
-
-      if (sent > 0) console.log(`[LoanCron] Sent ${sent} overdue reminder(s)`);
     } catch (err) {
       console.error('[LoanCron] Failed to send overdue reminders:', err);
     }

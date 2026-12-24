@@ -18,6 +18,7 @@ export const errorHandler = (
   // CORS errors are expected and shouldn't be logged as errors (they're security features)
   // Only log them at debug level to avoid spam
   if (err.message && err.message.includes('CORS')) {
+    error.statusCode = 403;
     logger.debug('CORS rejection (expected):', {
       message: err.message,
       url: req.url,

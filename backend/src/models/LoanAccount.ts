@@ -38,7 +38,6 @@ const LoanAccountSchema = new Schema<ILoanAccount>(
   { timestamps: true }
 );
 
-LoanAccountSchema.index({ userId: 1 }, { unique: true });
 LoanAccountSchema.index({ status: 1 });
 
 export default mongoose.model<ILoanAccount>('LoanAccount', LoanAccountSchema);
