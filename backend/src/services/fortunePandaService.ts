@@ -96,10 +96,12 @@ class FortunePandaService {
     return Date.now();
   }
 
-  /** True only when FortunePanda rejected the signature, not when the member account is missing. */
+  /** True when FortunePanda rejected the agent key. A missing member also uses code 201, but its message says the account does not exist. */
   private isExpiredAgentKey(data: { code?: string | number; msg?: string } | undefined): boolean {
     const msg = String(data?.msg || '').toLowerCase();
     if (msg.includes('does not exist') || msg.includes('not exist')) return false;
+    const code = data?.code;
+    if (code === 201 || code === '201') return true;
     return msg.includes('invalid sign') || msg.includes('sign error') || msg.includes('agentkey') || msg.includes('agent key');
   }
 
@@ -430,8 +432,8 @@ class FortunePandaService {
           }
         };
       } else if (this.isExpiredAgentKey(response.data)) {
-        // A bad signature means the agent key expired. Code 201 is also "account does not
-        // exist", and treating that as a bad key logged in again for every missing member.
+        // Code 201, or a signature error, means the agent key expired. A missing member
+        // also comes back as 201, but its message says the account does not exist.
         await this.loginAgent();
         
         // Retry with fresh agentKey
